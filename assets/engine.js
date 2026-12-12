@@ -47,8 +47,9 @@
     var s=S[cur];
     docEl.innerHTML='<div class="dh"><span>'+s.meta[0]+'</span><span>'+s.meta[1]+'</span></div><p class="dt">'+s.title+'</p>'+s.lines.map(function(l,i){return '<div class="ln" id="ln-'+i+'" tabindex="-1">'+l[1]+'</div>';}).join('');
     fieldsEl.innerHTML=s.fields.map(function(f){return '<div class="field"><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+(f[2]?' <span class="tag '+f[2]+'">'+(f[2]==='ok'?'✓ ':f[2]==='bad'?'✕ ':'! ')+esc(f[3])+'</span>':'')+'</dd></div>';}).join('');
-    flagsEl.innerHTML=s.flags.map(function(f,i){return '<button type="button" class="flag" data-line="'+f[0]+'" data-label="'+esc(f[3]||'Flagged item')+'" aria-pressed="false" aria-controls="ln-'+f[0]+'"><strong>'+esc(f[1])+'</strong>'+esc(f[2])+' <span class="mono go">Show in document →</span></button>';}).join('');
+    flagsEl.innerHTML=s.flags.map(function(f,i){return '<button type="button" class="flag" data-line="'+f[0]+'" data-label="'+esc(f[3]||'Flagged item')+'" aria-pressed="false" aria-controls="ln-'+f[0]+'" disabled inert><strong>'+esc(f[1])+'</strong>'+esc(f[2])+' <span class="mono go">Show in document →</span></button>';}).join('');
     if(flagStatus) flagStatus.textContent='';
+    routeEl.setAttribute('inert','');
     routeEl.innerHTML='<div class="rt">Recommended routing</div><div class="rd">'+esc(s.route[0])+'</div><div class="rn">'+esc(s.route[1])+'</div><div class="ra"><button type="button" class="chip primary" data-act="confirm">Confirm routing</button><button type="button" class="chip" data-act="change">Change</button></div>';
     routeEl.classList.remove('in'); stepsEl.querySelectorAll('li').forEach(function(li){li.classList.remove('on');}); setFill(0);
     statusEl.textContent='Ready · '+s.label; led.classList.remove('on');
@@ -63,8 +64,8 @@
     later(function(){step(2);},t+=250);
     eng.querySelectorAll('.field').forEach(function(f){later(function(){f.classList.add('in');},t+=200);});
     later(function(){step(3);},t+=220);
-    eng.querySelectorAll('.flag').forEach(function(f){later(function(){f.classList.add('in');},t+=260);});
-    later(function(){step(4);routeEl.classList.add('in');statusEl.textContent='Complete · human review required';running=false;runBtn.disabled=false;runBtn.querySelector('span').textContent='Run again';},t+=380);
+    eng.querySelectorAll('.flag').forEach(function(f){later(function(){if(my!==token)return;f.classList.add('in');f.disabled=false;f.removeAttribute('inert');},t+=260);});
+    later(function(){if(my!==token)return;step(4);routeEl.classList.add('in');routeEl.removeAttribute('inert');statusEl.textContent='Complete · human review required';running=false;runBtn.disabled=false;runBtn.querySelector('span').textContent='Run again';},t+=380);
   }
   function select(key){cur=key;tabs.forEach(function(x){var on=x.getAttribute('data-s')===key;x.setAttribute('aria-selected',on?'true':'false');x.tabIndex=on?0:-1;});}
   // start(key): the one entry point for scenario selection + run. A run already in progress for the same scenario is never restarted or doubled.
@@ -73,7 +74,7 @@
     tb.addEventListener('keydown',function(e){var arr=[].slice.call(tabs),i=arr.indexOf(tb);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=arr[(i+(e.key==='ArrowRight'?1:arr.length-1))%arr.length];n.focus();n.click();}});});
   runBtn.addEventListener('click',function(){if(running)return;run();});
   resetBtn.addEventListener('click',function(){token++;clear();running=false;render();runBtn.disabled=false;runBtn.querySelector('span').textContent='Run workflow';});
-  flagsEl.addEventListener('click',function(e){var b=e.target.closest('.flag');if(!b)return;var el=document.getElementById('ln-'+b.getAttribute('data-line'));if(!el)return;
+  flagsEl.addEventListener('click',function(e){var b=e.target.closest('.flag');if(!b||b.disabled||!b.classList.contains('in'))return;var el=document.getElementById('ln-'+b.getAttribute('data-line'));if(!el)return;
     docEl.querySelectorAll('.ln.target').forEach(function(x){x.classList.remove('target');x.removeAttribute('data-label');});
     flagsEl.querySelectorAll('.flag').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
     el.setAttribute('data-label',b.getAttribute('data-label'));el.classList.add('target');
@@ -85,7 +86,7 @@
     if(window.history&&history.replaceState)history.replaceState(null,'','#engine');
     start(a.getAttribute('data-demo-start'));
     var t=document.querySelector('.tab[data-s="'+a.getAttribute('data-demo-start')+'"]');if(t)t.focus({preventScroll:true});});});
-  routeEl.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var s=S[cur];var rd=routeEl.querySelector('.rd'),rn=routeEl.querySelector('.rn');
+  routeEl.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!routeEl.classList.contains('in'))return;var s=S[cur];var rd=routeEl.querySelector('.rd'),rn=routeEl.querySelector('.rn');
     if(b.getAttribute('data-act')==='confirm'){rn.textContent='Routed to '+rd.textContent+' (simulated). Nothing was sent.';statusEl.textContent='Routed · simulation';}
     else{var alts=s.route[2];var i=(alts.indexOf(rd.textContent)+1)%alts.length;rd.textContent=alts[i];rn.textContent='Routing changed by a person. The original recommendation is kept in the log.';}});
   render();

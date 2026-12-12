@@ -290,3 +290,17 @@ a{color:inherit}
 @media (max-width:1100px) and (min-width:901px){.nav ul{gap:clamp(16px,2.2vw,28px)}.nav a.l{white-space:nowrap}}
 .nav a.l{white-space:nowrap}
 .engine .tabs{scroll-margin-top:24px}
+
+/* hidden demo controls stay inert until their result is revealed (no visual change) */
+.flag:not(.in){pointer-events:none}
+.route:not(.in){pointer-events:none}
+/* no-JS fallback: static example replaces the interactive demo */
+.static-demo{display:none}
+.no-js .static-demo{display:block}
+.no-js .engine .tabs,.no-js .engine > .wrap > .console{display:none}
+.static-demo .sd-body{grid-template-columns:1.05fr 1.1fr;min-height:0}
+.static-demo .doc .ln.target{padding-top:24px}
+.sd-flag{font-size:14px;color:#FFE2CC;background:rgba(214,120,40,.10);border:1px solid rgba(255,170,110,.28);border-radius:8px;padding:12px 14px}
+.sd-flag strong{display:block;color:#fff;font-weight:500;margin-bottom:2px}
+.sd-note{font-size:14px;color:#8193A3;margin:14px 0 0}
+@media (max-width:900px){.static-demo .sd-body{grid-template-columns:1fr}}
