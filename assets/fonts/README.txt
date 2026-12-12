@@ -1,1 +1,1 @@
-Source Sans 3 and Source Serif 4 are copyright Adobe, with Reserved Font Name 'Source'. Licensed under the SIL Open Font License, Version 1.1. See OFL.txt.
+Inter, Inter Tight and IBM Plex Mono: SIL Open Font License 1.1 (via Fontsource).
